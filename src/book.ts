@@ -1,26 +1,58 @@
-// TODO: імпортуй потрібні типи з ./types
-// import type { BookId, Genre, LoanStatus } from "./types";
+import type { BookId, Genre, LoanStatus } from './types';
+
+interface BookParams {
+  id: BookId;
+  title: string;
+  author: string;
+  year: number;
+  genre: Genre;
+}
 
 export class Book {
-  // TODO: додай типи до властивостей
-  id;
-  title;
-  author;
-  year;
-  genre;
+  id: BookId;
+  title: string;
+  author: string;
+  year: number;
+  genre: Genre;
 
-  status;
-  borrowedBy;
+  private _status: LoanStatus = "available";
+  private _borrowedBy: string | null = null;
 
-  // TODO: реалізуй конструктор з параметром opts
-  constructor(opts) {}
+  constructor(params: BookParams) {
+    this.id = params.id;
+    this.title = params.title;
+    this.author = params.author;
+    this.year = params.year;
+    this.genre = params.genre;
+  }
 
-  // TODO: методи відповідно до ТЗ
-  getStatus() {}
+  getStatus(): LoanStatus {
+    return this._status;
+  }
 
-  markBorrowed(personName) {}
+  markBorrowed(personName: string): void {
+    if (this._status === "borrowed") {
+      throw new Error(`Already borrowed by ${this._borrowedBy}`);
+    }
+    this._status = "borrowed";
+    this._borrowedBy = personName;
+  }
 
-  markReturned() {}
+  markReturned(): void {
+    if (this._status === "available") {
+      throw new Error("Already available");
+    }
+    this._status = "available";
+    this._borrowedBy = null;
+  }
 
-  getInfo() {}
+  getInfo(): string {
+    const baseInfo = `${this.title} — ${this.author} (${this.year}), ${this.genre}`;
+    
+    if (this._status === "available") {
+      return `${baseInfo} [Available]`;
+    } else {
+      return `${baseInfo} [Borrowed by ${this._borrowedBy}]`;
+    }
+  }
 }

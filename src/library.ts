@@ -1,22 +1,50 @@
-// TODO: імпортуй Book і типи
-// import { Book } from "./book";
-// import type { BookId } from "./types";
+import { Book } from './book';
+import type { BookId } from './types';
 
 export class Library {
-  // TODO: реалізуй колекцію книжок (Map або іншу структуру)
-  items;
+  private books: Map<BookId, Book> = new Map();
 
-  add(item) {}
+  add(book: Book): void {
+    if (this.books.has(book.id)) {
+      throw new Error("Item already exists");
+    }
+    this.books.set(book.id, book);
+  }
 
-  remove(id) {}
+  remove(id: BookId): void {
+    const book = this.books.get(id);
+    if (!book) {
+      throw new Error("Book not found");
+    }
+    if (book.getStatus() === "borrowed") {
+      throw new Error("Cannot remove borrowed item");
+    }
+    this.books.delete(id);
+  }
 
-  listAll() {}
+  listAll(): Book[] {
+    return Array.from(this.books.values());
+  }
 
-  listAvailable() {}
+  listAvailable(): Book[] {
+    return Array.from(this.books.values()).filter(
+      (book) => book.getStatus() === "available"
+    );
+  }
 
-  borrow(bookId, personName) {}
+  borrow(bookId: BookId, personName: string): void {
+    const book = this.books.get(bookId);
+    if (!book) {
+      throw new Error("Book not found");
+    }
+    book.markBorrowed(personName);
+  }
 
-  return(bookId) {}
-
-  getBookOrThrow(id) {}
+  return(bookId: BookId): void {
+    const book = this.books.get(bookId);
+    if (!book) {
+      throw new Error("Book not found");
+    }
+    book.markReturned();
+  }
 }
